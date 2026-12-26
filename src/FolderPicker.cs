@@ -33,11 +33,11 @@ static class FolderPicker {
  }
  [DllImport("shell32.dll",CharSet=CharSet.Unicode,ExactSpelling=true)]
  static extern int SHCreateItemFromParsingName(string path,IntPtr bind,ref Guid iid,out IShellItem item);
- public static string Choose(Window window,string path){
+ public static string Choose(Window window,string path,string title){
  var d=(IFileDialog)Activator.CreateInstance(Type.GetTypeFromCLSID(new Guid("DC1C5A9C-E88A-4DDE-A5A1-60F82A20AEF7")));
  try{
  uint flags;d.GetOptions(out flags);d.SetOptions(flags|0x20|0x40);
- d.SetTitle("选择保存文件夹");
+ d.SetTitle(title);
  IShellItem folder;Guid iid=typeof(IShellItem).GUID;
  if(path!=null&&SHCreateItemFromParsingName(path,IntPtr.Zero,ref iid,out folder)==0)d.SetFolder(folder);
  int hr=d.Show(new WindowInteropHelper(window).Handle);
