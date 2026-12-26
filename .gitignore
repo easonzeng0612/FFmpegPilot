@@ -1,0 +1,8 @@
+/ffmpeg/
+*.exe
+*.dll
+*.pdb
+/src/preview.png
+/.vs/
+/bin/
+/obj/
