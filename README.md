@@ -1,6 +1,6 @@
-# 轻转 · FFmpeg Shell
+# Neat Convertor
 
-轻转是一个使用 C# 和 WPF 编写的 Windows 媒体格式转换工具。选择或拖入文件，点击目标格式，按需修改文件名和保存位置，然后点击「转换」。默认保存到原文件夹，重名时自动编号。
+Neat Convertor 是一个使用 C# 和 WPF 编写的 Windows 媒体格式转换工具。选择或拖入文件，点击目标格式，按需修改文件名和保存位置，然后点击「转换」。默认保存到原文件夹，重名时自动编号。
 
 ## 支持的输出
 
@@ -19,7 +19,7 @@
 
 1. 下载或克隆本项目。使用安装了 .NET Framework 4.8 的 64 位 Windows，在项目根目录打开 PowerShell，运行下面的构建命令。
 2. 从 [FFmpeg 下载页](https://ffmpeg.org/download.html) 选择 Windows 构建，解压到项目根目录的 ffmpeg 文件夹，确保存在 ffmpeg/bin/ffmpeg.exe 和 ffmpeg/bin/ffprobe.exe。如果是共享库版本，请保留配套 DLL。
-3. 双击根目录生成的「轻转.exe」。日常使用无需打开终端。
+3. 双击根目录生成的「Neat Convertor.exe」。日常使用无需打开终端。
 
 ```powershell
 .\src\build.ps1
