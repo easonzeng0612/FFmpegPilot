@@ -71,7 +71,7 @@ class ConverterApp {
  Btn("Reveal").Click+=delegate{if(result!=null)Process.Start("explorer.exe","/select,\""+result+"\"");};
  output.TextChanged+=delegate{Ready();};
  w.Closing+=delegate(object s,System.ComponentModel.CancelEventArgs e){
- if(busy){e.Cancel=true;if(MessageBox.Show(w,"要停止当前任务并退出吗？","轻转",MessageBoxButton.YesNo)==MessageBoxResult.Yes){close=true;Stop();}}
+ if(busy){e.Cancel=true;if(MessageBox.Show(w,"要停止当前任务并退出吗？","Neat Convertor",MessageBoxButton.YesNo)==MessageBoxResult.Yes){close=true;Stop();}}
  };
  }
  void SetDir(string value,bool chosen){custom=chosen;dir=value;folder.Text=dir??"原文件所在文件夹";folder.ToolTip=folder.Text;folder.CaretIndex=folder.Text.Length;Ready();}
@@ -158,7 +158,7 @@ class ConverterApp {
  }catch(Exception ex){Error(ex);}finally{Lock(false);if(loaded)Ready();}
  }
  static string Size(long bytes){return bytes>=1048576?(bytes/1048576.0).ToString("0.##")+" MB":(bytes/1024.0).ToString("0.##")+" KB";}
- void Error(Exception ex){Status(cancel?"已取消":"任务失败");if(!cancel)MessageBox.Show(w,ex.Message,"轻转",MessageBoxButton.OK,MessageBoxImage.Warning);}
+ void Error(Exception ex){Status(cancel?"已取消":"任务失败");if(!cancel)MessageBox.Show(w,ex.Message,"Neat Convertor",MessageBoxButton.OK,MessageBoxImage.Warning);}
  string Options(string type){
  string video="-map 0:V:0 -map 0:a:0? -vf pad=ceil(iw/2)*2:ceil(ih/2)*2 -pix_fmt yuv420p ";
  if(imageSource)video+="-fps_mode vfr ";

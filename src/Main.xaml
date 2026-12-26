@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="轻转  ·  FFmpeg" Width="724" Height="720" MinWidth="630" MinHeight="480" Background="#F6F7FB" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#20243B" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Neat Convertor  ·  FFmpeg" Width="724" Height="720" MinWidth="630" MinHeight="480" Background="#F6F7FB" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="#20243B" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
 <Window.Resources>
 <Style TargetType="Button">
 <Setter Property="Background" Value="#EFF1F7"/><Setter Property="Foreground" Value="#373E56"/><Setter Property="Padding" Value="15,8"/><Setter Property="Cursor" Value="Hand"/>
@@ -36,7 +36,7 @@
 <StackPanel Margin="30,24,30,20" Name="Form">
 <DockPanel Margin="0,0,0,19">
 <Border Background="#5851DB" CornerRadius="11" Width="40" Height="40" Margin="0,0,12,0"><Path Stroke="White" StrokeThickness="2.4" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M10,16 L30,16 24,10 M30,24 L10,24 16,30"/></Border>
-<TextBlock FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Text="轻转"/>
+<TextBlock FontFamily="Segoe UI" FontSize="23" FontWeight="Bold" VerticalAlignment="Center" Text="Neat Convertor"/>
 <TextBlock Foreground="#6D758C" VerticalAlignment="Center" Margin="13,4,0,0" Text="媒体格式转换"/>
 <TextBlock FontFamily="Segoe UI" FontWeight="SemiBold" Foreground="#81879D" VerticalAlignment="Center" HorizontalAlignment="Right" Text="FFmpeg"/>
 </DockPanel>
