@@ -21,7 +21,7 @@ partial class ConverterApp {
     english=Array.IndexOf(lines,"language=en")>=0;
    }
   }catch(IOException){}catch(UnauthorizedAccessException){}
-  InitQueue();
+  InitQueue();InitTools();
   ApplyTheme();
   w.SourceInitialized+=delegate{TitleBar(w);};
   Get<RadioButton>(dark?"DarkOption":"LightOption").IsChecked=true;
@@ -50,6 +50,8 @@ partial class ConverterApp {
   if(compress!=toCompress)SwitchMode(toCompress,false);
  }
  void ShowPreferences(bool show){
+  StopListening();
+  tool=-1;Get<DockPanel>("Tools").Visibility=Visibility.Collapsed;
   inQueue=false;Get<DockPanel>("QueueView").Visibility=Visibility.Collapsed;
   inSettings=show;w.AllowDrop=!show;
   Get<ScrollViewer>("Preferences").Visibility=show?Visibility.Visible:Visibility.Collapsed;
@@ -57,8 +59,8 @@ partial class ConverterApp {
   HighlightTab();
  }
  void HighlightTab(){
-  string activeId=inQueue?"QueueTab":inSettings?"SettingsTab":compress?"CompressTab":"FormatTab";
-  foreach(var id in new[]{"FormatTab","CompressTab","SettingsTab","QueueTab"}){
+  string activeId=tool>=0?toolNames[tool]+"Tab":inQueue?"QueueTab":inSettings?"SettingsTab":compress?"CompressTab":"FormatTab";
+  foreach(var id in new[]{"FormatTab","CompressTab","SettingsTab","QueueTab","VideoTab","MotionTab","AudioTab","SubsTab"}){
    bool selected=activeId==id;
    Btn(id).Background=selected?(Brush)w.Resources["Active"]:Brushes.Transparent;
    Btn(id).Foreground=selected?(Brush)w.Resources["Link"]:Muted;
@@ -119,7 +121,7 @@ partial class ConverterApp {
   w.Resources["UiExistingfilesareneveroverwritten"]=L("同名文件自动编号，保留原文件","Existing files are never overwritten.");
   w.Resources["UiUsesourcefolder"]=L("使用原文件夹","Use source folder");
 
-  QueueLanguage();UpdateRail();HighlightTab();
+  ToolLanguage();QueueLanguage();UpdateRail();HighlightTab();
   string[] categories={L("视频","Video"),L("音频","Audio"),L("图片","Image")};
   for(int i=0;i<3;i++){
    var line=(DockPanel)Get<StackPanel>("Formats").Children[i];

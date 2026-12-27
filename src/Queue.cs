@@ -11,6 +11,7 @@ using System.Windows.Media;
 
 partial class ConverterApp {
  internal class Media {
+  public int width,height; public string[] subs;
   public string file,meta,codec,error;
   public bool video,audio,picture,single;
   public double seconds;
@@ -22,6 +23,7 @@ partial class ConverterApp {
  class Job {
   public Media media;
   public Plan plan;
+  public Edit edit;
   public string name,folder,type,path,error,device;
   public State state;
   public TextBlock status;
@@ -181,7 +183,7 @@ partial class ConverterApp {
    case State.Canceled:return L("已取消","Canceled");
    case State.Failed:return L("失败   ·   ","Failed   ·   ")+j.error.Split('\n')[0];
    case State.Working:return L("处理中…","Processing…");
-   default:return (j.plan==null?L("等待转换","Waiting · Convert"):L("等待压缩","Waiting · Compress"))+(j.plan==null?"":"  ·  "+j.plan.description);
+   default:if(j.edit!=null)return L("等待处理","Waiting")+"   ·   "+OpTitle(j.edit.op);return (j.plan==null?L("等待转换","Waiting · Convert"):L("等待压缩","Waiting · Compress"))+(j.plan==null?"":"  ·  "+j.plan.description);
   }
  }
  async void RunJobs(List<Job> subset=null){
@@ -196,8 +198,8 @@ partial class ConverterApp {
     runningJob=j;j.state=State.Working;engine="CPU";RenderJob(j);Summary();
     j.status.BringIntoView();
     try{
-     j.path=await Task.Run(()=>Export(j.media.file,j.folder,j.name,j.type,j.plan,j.media));
-     j.size=new FileInfo(j.path).Length;j.state=State.Done;
+     j.path=await Task.Run(()=>j.edit!=null?ExecuteEdit(j.edit):Export(j.media.file,j.folder,j.name,j.type,j.plan,j.media));
+     j.size=Directory.Exists(j.path)?Directory.EnumerateFiles(j.path).Sum(f=>new FileInfo(f).Length):new FileInfo(j.path).Length;j.state=State.Done;
     }catch(Exception e){j.error=e.Message;j.state=cancel?State.Canceled:State.Failed;}
     j.device=engine;runningJob=null;RenderJob(j);
    }

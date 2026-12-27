@@ -26,7 +26,7 @@ partial class ConverterApp {
  void UpdateRail(){
   bool compact=Narrow?!narrowExpanded:railHidden;
   Get<Border>("Rail").Width=compact?69:Narrow?150:200;
-  foreach(string id in new[]{"FormatLabel","CompressLabel","SettingsLabel","QueueLabel"})
+  foreach(string id in new[]{"FormatLabel","CompressLabel","SettingsLabel","QueueLabel","VideoLabel","MotionLabel","AudioLabel","SubsLabel"})
    Get<FrameworkElement>(id).Visibility=compact?Visibility.Collapsed:Visibility.Visible;
   Get<StackPanel>("Brand").Visibility=compact||Narrow?Visibility.Collapsed:Visibility.Visible;
   Btn("ToggleRail").ToolTip=compact?L("展开侧栏","Expand sidebar"):L("收起侧栏","Collapse sidebar");

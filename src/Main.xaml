@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Neat Convertor  ·  v1.2.0" Width="924" Height="760" MinWidth="700" MinHeight="480" Background="{DynamicResource CanvasBg}" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Neat Convertor  ·  v1.5.1" Width="924" Height="760" MinWidth="700" MinHeight="480" Background="{DynamicResource CanvasBg}" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
 <Window.Resources>
 <Style TargetType="Button">
 <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="15,8"/><Setter Property="Cursor" Value="Hand"/>
@@ -32,26 +32,73 @@
 <StackPanel DockPanel.Dock="Bottom" Margin="4,0,0,0">
 <StackPanel Orientation="Horizontal">
 <Border Background="#5851DB" Width="34" Height="34" CornerRadius="10"><Path Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,13 L26,13 21,8 M26,21 L8,21 13,26"/></Border>
-<StackPanel Name="Brand" VerticalAlignment="Center" Margin="9,0,0,0"><TextBlock Text="Neat Convertor" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"/><TextBlock Text="v1.2.0" FontFamily="Segoe UI" FontSize="12" Foreground="{DynamicResource Subtle}"/></StackPanel>
+<StackPanel Name="Brand" VerticalAlignment="Center" Margin="9,0,0,0">
+<TextBlock Text="Neat Convertor" FontFamily="Segoe UI" FontWeight="SemiBold" FontSize="16"/>
+<TextBlock Text="By Eason" Margin="0,-3,0,3" FontFamily="Segoe UI" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource Subtle}"/>
+<TextBlock Text="v1.5.1" FontFamily="Segoe UI" FontSize="12" Foreground="{DynamicResource Subtle}"/>
+</StackPanel>
 </StackPanel>
 </StackPanel>
 <Button DockPanel.Dock="Bottom" Name="SettingsTab" AutomationProperties.Name="{DynamicResource UiSettings}" ToolTip="{DynamicResource UiSettings}" Background="Transparent" Height="44" Padding="12,0" Margin="0,0,0,15" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="SettingsLabel" Width="88" Margin="12,0,0,0" Text="{DynamicResource UiSettings}"/></StackPanel>
 </Button>
-<StackPanel Name="Nav" Margin="0,20,0,0">
+<ScrollViewer VerticalScrollBarVisibility="Auto" Margin="0,14,0,0"><StackPanel Name="Nav">
 <Button Name="FormatTab" AutomationProperties.Name="{DynamicResource UiConvert}" ToolTip="{DynamicResource UiConvert}" Height="44" Padding="12,0" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><Path Width="19" VerticalAlignment="Center" Stroke="{Binding Foreground, ElementName=FormatTab}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M1,5 H17 L13,1 M17,13 H1 L5,17"/><TextBlock Name="FormatLabel" Width="88" Margin="12,0,0,0" Text="{DynamicResource UiConvert}"/></StackPanel>
 </Button>
 <Button Name="CompressTab" AutomationProperties.Name="{DynamicResource UiCompress}" ToolTip="{DynamicResource UiCompress}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><Path Width="19" VerticalAlignment="Center" Stroke="{Binding Foreground, ElementName=CompressTab}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M1,1 L7,7 M1,7 H7 V1 M17,17 L11,11 M11,17 V11 H17"/><TextBlock Name="CompressLabel" Width="88" Margin="12,0,0,0" Text="{DynamicResource UiCompress}"/></StackPanel>
 </Button>
+<Button Name="VideoTab" AutomationProperties.Name="{DynamicResource VideoTitle}" ToolTip="{DynamicResource VideoTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
+<StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE8C6;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="VideoLabel" Margin="12,0,0,0" Text="{DynamicResource VideoTitle}"/></StackPanel>
+</Button>
+<Button Name="MotionTab" AutomationProperties.Name="{DynamicResource MotionTitle}" ToolTip="{DynamicResource MotionTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
+<StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="MotionLabel" Margin="12,0,0,0" Text="{DynamicResource MotionTitle}"/></StackPanel>
+</Button>
+<Button Name="AudioTab" AutomationProperties.Name="{DynamicResource AudioTitle}" ToolTip="{DynamicResource AudioTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
+<StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="AudioLabel" Margin="12,0,0,0" Text="{DynamicResource AudioTitle}"/></StackPanel>
+</Button>
+<Button Name="SubsTab" AutomationProperties.Name="{DynamicResource SubsTitle}" ToolTip="{DynamicResource SubsTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
+<StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE7F0;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="SubsLabel" Margin="12,0,0,0" Text="{DynamicResource SubsTitle}"/></StackPanel>
+</Button>
 <Button Name="QueueTab" AutomationProperties.Name="{DynamicResource QueueTitle}" ToolTip="{DynamicResource QueueTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><Path Width="19" VerticalAlignment="Center" Stroke="{Binding Foreground, ElementName=QueueTab}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M1,2 H3 M7,2 H17 M1,9 H3 M7,9 H17 M1,16 H3 M7,16 H17"/><TextBlock Name="QueueLabel" Margin="12,0,0,0" Text="{DynamicResource QueueTitle}"/></StackPanel>
 </Button>
-</StackPanel>
+</StackPanel></ScrollViewer>
 </DockPanel>
 </Border>
 <Grid>
+<DockPanel Name="Tools" Visibility="Collapsed">
+<Border DockPanel.Dock="Bottom" Background="{DynamicResource Card}" Padding="26,16">
+<DockPanel>
+<Button Name="ToolGo" DockPanel.Dock="Right" Width="124" Height="44" Background="#5851DB" Foreground="White" FontSize="16" FontWeight="Bold"/>
+<Button Name="ToolAdd" DockPanel.Dock="Right" Content="{DynamicResource AddQueue}" Margin="0,3,10,3"/>
+<Button Name="ToolReveal" DockPanel.Dock="Right" Content="{DynamicResource UiOpenfolder}" Margin="0,3,10,3" Visibility="Collapsed"/>
+<StackPanel Margin="0,0,8,0" VerticalAlignment="Center"><TextBlock Name="ToolStatus" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Subtle}"/>
+<ProgressBar Name="ToolProgress" Visibility="Collapsed" Height="5" Background="{DynamicResource Soft}" Foreground="#726BDF" BorderThickness="0" Margin="0,6,0,0"/></StackPanel>
+</DockPanel></Border>
+<ScrollViewer Name="ToolScroll" VerticalScrollBarVisibility="Auto">
+<StackPanel Name="ToolForm" Margin="28,20,28,18">
+<TextBlock Name="ToolTitle" FontSize="22" FontWeight="Bold" Margin="0,0,0,12"/>
+<UniformGrid Name="Modes" Rows="1" Margin="0,0,-7,10"/>
+<Button Name="ToolPick" Background="{DynamicResource Active}" Foreground="{DynamicResource Link}" FontSize="15" FontWeight="Bold" Height="72" Padding="16,8" HorizontalContentAlignment="Stretch">
+<StackPanel VerticalAlignment="Center"><TextBlock Name="ToolSource" TextAlignment="Center" TextTrimming="CharacterEllipsis"/><TextBlock Name="ToolMeta" Margin="0,5,0,0" TextAlignment="Center" TextTrimming="CharacterEllipsis" FontSize="12" FontWeight="Normal" Foreground="{DynamicResource Subtle}"/></StackPanel>
+</Button>
+<Border Background="{DynamicResource Card}" CornerRadius="14" Padding="20,15" Margin="0,12,0,0">
+<StackPanel>
+<StackPanel Name="ToolFields"/>
+<Border Height="1" Background="{DynamicResource Line}" Margin="0,12"/>
+<DockPanel Margin="0,0,0,10">
+<TextBlock Text="{DynamicResource UiFilename}" Width="105" VerticalAlignment="Center"/>
+<Border Style="{StaticResource field}"><DockPanel><TextBlock Name="ToolExt" DockPanel.Dock="Right" Foreground="{DynamicResource Subtle}" VerticalAlignment="Center"/><TextBox Name="ToolName" MaxLength="180"/></DockPanel></Border>
+</DockPanel>
+<DockPanel><TextBlock Text="{DynamicResource UiSaveto}" Width="105" VerticalAlignment="Center"/>
+<Button Name="ToolBrowse" DockPanel.Dock="Right" Content="{DynamicResource UiBrowse}" Margin="8,0,0,0"/>
+<Border Style="{StaticResource field}"><TextBox Name="ToolDir" IsReadOnly="True"/></Border></DockPanel>
+<Button Name="ToolReset" Background="Transparent" Foreground="{DynamicResource Link}" Content="{DynamicResource UiUsesourcefolder}" FontSize="12" HorizontalAlignment="Right" Padding="2,6"/>
+</StackPanel></Border>
+</StackPanel></ScrollViewer>
+</DockPanel>
 <DockPanel Name="QueueView" Visibility="Collapsed" Margin="30,20,30,20">
 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,16">
 <Button DockPanel.Dock="Right" Name="ClearDone" Content="{DynamicResource ClearDone}" FontSize="13"/>

@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 using System.Linq;
 using System.Xml.Linq;
 
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.5.1.0")]
 partial class ConverterApp {
  internal Window w;
  T Get<T>(string id) {return (T)w.FindName(id);}
@@ -35,6 +35,7 @@ partial class ConverterApp {
  var app=new Application();
  var ui=new ConverterApp();
  if(args.Length>0&&args[0]=="--settings")ui.ShowPreferences(true);
+ else if(args.Length>0&&args[0]=="--audio")ui.OpenTool(2);
  else if(args.Length>0)ui.w.ContentRendered+=delegate{if(ui.input==null)ui.LoadFiles(args);};
  app.Run(ui.w);
  }
@@ -67,7 +68,7 @@ partial class ConverterApp {
  w.Drop+=delegate(object s,DragEventArgs e){
  if(busy)return;
  var a=e.Data.GetData(DataFormats.FileDrop) as string[];
- if(a!=null)LoadFiles(a);
+ if(a!=null){if(tool>=0)LoadEdit(a,false);else LoadFiles(a);}
  };
  Btn("Browse").Click+=delegate{
  try{string selected=FolderPicker.Choose(w,dir,L("选择保存文件夹","Choose output folder"));if(selected!=null)SetDir(selected,true);}catch(Exception ex){Error(ex);}
@@ -102,9 +103,10 @@ partial class ConverterApp {
  }
  void Stop(){cancel=true;Status(L("正在取消…","Canceling…"));try{var p=active;if(p!=null)p.Kill();}catch{}}
  static string Q(string v){return "\""+v+"\"";}
- string Run(string exe,string args,bool probe,int pass=0){
+ string Run(string exe,string args,bool probe,int pass=0,string work=null){
  var info=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ffmpeg","bin",exe+".exe"),args){
  UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardErrorEncoding=Encoding.UTF8,StandardOutputEncoding=Encoding.UTF8};
+ if(work!=null)info.WorkingDirectory=work;
  using(var p=new Process{StartInfo=info}){
  if(cancel)throw new OperationCanceledException();
  p.Start();active=p;
@@ -117,12 +119,12 @@ partial class ConverterApp {
  string line;
  while((line=p.StandardOutput.ReadLine())!=null){
  long us;
- double seconds=runningJob==null?duration:runningJob.media.seconds;
+ double seconds=editSeconds>0?editSeconds:runningJob==null?duration:runningJob.media.seconds;
  if(seconds>0 && line.StartsWith("out_time_us=")&&long.TryParse(line.Substring(12),out us)){
  double pct=Math.Max(0,Math.Min(99,us/10000.0/seconds));
  if(pass==1||pass==2)pct=(pct+100*(pass-1))/2;
  var current=runningJob;
- w.Dispatcher.BeginInvoke(new Action(delegate{if(busy&&!cancel&&current==runningJob){if(current!=null)Progress(current,pct);bar.IsIndeterminate=false;bar.Value=pct;Status((pass==3?L("微调大小   ","Fine-tuning size   "):pass==1?L("分析中  1/2   ","Analyzing  1/2   "):pass==2?L("压缩中  2/2   ","Compressing  2/2   "):compress?L("正在压缩  ","Compressing  "):L("正在转换  ","Converting  "))+(int)pct+"%");}}));
+ w.Dispatcher.BeginInvoke(new Action(delegate{if(busy&&!cancel&&current==runningJob){if(tool>=0){ToolPercent(pct);return;}if(current!=null)Progress(current,pct);bar.IsIndeterminate=false;bar.Value=pct;Status((pass==3?L("微调大小   ","Fine-tuning size   "):pass==1?L("分析中  1/2   ","Analyzing  1/2   "):pass==2?L("压缩中  2/2   ","Compressing  2/2   "):compress?L("正在压缩  ","Compressing  "):L("正在转换  ","Converting  "))+(int)pct+"%");}}));
  }
  }
  }
@@ -154,7 +156,7 @@ partial class ConverterApp {
  if(video!=null)meta+="   ·   "+video.Attribute("width").Value+" × "+video.Attribute("height").Value;
  if(sec>0)meta+="   ·   "+TimeSpan.FromSeconds(sec).ToString(@"hh\:mm\:ss");
 
- return new Media{file=file,video=video!=null,audio=audio,picture=picture,single=picture&&!multiple,seconds=sec,bytes=fi.Length,meta=meta,codec=codec};
+ return new Media{width=video==null?0:(int)video.Attribute("width"),height=video==null?0:(int)video.Attribute("height"),subs=streams.Where(s=>(string)s.Attribute("codec_type")=="subtitle").Select(s=>(string)s.Attribute("codec_name")).ToArray(),file=file,video=video!=null,audio=audio,picture=picture,single=picture&&!multiple,seconds=sec,bytes=fi.Length,meta=meta,codec=codec};
  }
  void BindMedia(Media m){
  var file=m.file;var fi=new FileInfo(file);var audio=m.audio;var video=m.video;var picture=m.picture;var multiple=!m.single;var sec=m.seconds;var meta=m.meta;var codec=m.codec;
