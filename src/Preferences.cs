@@ -9,6 +9,7 @@ using System.Runtime.InteropServices;
 partial class ConverterApp {
  bool dark,english,inSettings;
  string sourceInfo;
+ string startup="Format";
  readonly string prefFile=Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),"Neat Convertor","preferences.txt");
  string L(string zh,string en){return english?en:zh;}
 
@@ -19,6 +20,7 @@ partial class ConverterApp {
     preferGpu=Array.IndexOf(lines,"encoder=cpu")<0;
     dark=Array.IndexOf(lines,"theme=dark")>=0;
     english=Array.IndexOf(lines,"language=en")>=0;
+    foreach(string line in lines)if(line.StartsWith("startup=",StringComparison.Ordinal))startup=line.Substring(8);
    }
   }catch(IOException){}catch(UnauthorizedAccessException){}
   InitQueue();InitTools();
@@ -37,13 +39,48 @@ partial class ConverterApp {
   dark=night;english=en;
   if(autoName)output.Text=Path.GetFileNameWithoutExtension(input)+L("_压缩","_compressed");
   ApplyTheme();RefreshLanguage();
+  SavePreferences();
+ }
+ void SavePreferences(){
   try{
    Directory.CreateDirectory(Path.GetDirectoryName(prefFile));
-   File.WriteAllLines(prefFile,new[]{dark?"theme=dark":"theme=light",english?"language=en":"language=zh",preferGpu?"encoder=auto":"encoder=cpu"});
+   File.WriteAllLines(prefFile,new[]{dark?"theme=dark":"theme=light",english?"language=en":"language=zh",preferGpu?"encoder=auto":"encoder=cpu","startup="+startup});
    Label("SaveNotice").SetResourceReference(TextBlock.TextProperty,"UiChangesaresavedautomaticallyonthisdevice");
   }catch(Exception e){
    Label("SaveNotice").Text=L("本次更改已生效，但无法保存。","Applied for this session only. Unable to save. ")+e.Message;
   }
+ }
+ void StartupChanged(object sender,SelectionChangedEventArgs e){
+  var item=((ComboBox)sender).SelectedItem as ComboBoxItem;
+  if(item==null)return;
+  startup=(string)item.Tag;
+  SavePreferences();
+ }
+ void RefreshStartup(){
+  w.Resources["StartupTitle"]=L("启动时打开","Open on startup");
+  var box=Get<ComboBox>("StartupPage");
+  box.SelectionChanged-=StartupChanged;
+  box.Items.Clear();
+  box.Items.Add(new ComboBoxItem{Tag="Format",Content=w.Resources["UiConvert"]});
+  box.Items.Add(new ComboBoxItem{Tag="Compress",Content=w.Resources["UiCompress"]});
+  foreach(string name in toolNames)
+   box.Items.Add(new ComboBoxItem{Tag=name,Content=w.Resources[name+"Title"]});
+  box.Items.Add(new ComboBoxItem{Tag="Queue",Content=w.Resources["QueueTitle"]});
+  box.SelectedValue=startup;
+  if(box.SelectedIndex<0){startup="Format";box.SelectedIndex=0;}
+  box.SelectionChanged+=StartupChanged;
+ }
+ void OpenStartup(string[] args){
+  if(args.Length>0){
+   if(args[0]=="--settings")ShowPreferences(true);
+   else if(args[0]=="--audio")OpenTool(2);
+   else w.ContentRendered+=delegate{if(input==null)LoadFiles(args);};
+   return;
+  }
+  if(startup=="Compress"){Navigate(true);return;}
+  if(startup=="Queue"){ShowQueue();return;}
+  int index=Array.IndexOf(toolNames,startup);
+  if(index>=0)OpenTool(index);
  }
  void Navigate(bool toCompress){
   ShowPreferences(false);
@@ -121,7 +158,7 @@ partial class ConverterApp {
   w.Resources["UiExistingfilesareneveroverwritten"]=L("同名文件自动编号，保留原文件","Existing files are never overwritten.");
   w.Resources["UiUsesourcefolder"]=L("使用原文件夹","Use source folder");
 
-  ToolLanguage();QueueLanguage();UpdateRail();HighlightTab();
+  ToolLanguage();QueueLanguage();RefreshStartup();UpdateRail();HighlightTab();
   string[] categories={L("视频","Video"),L("音频","Audio"),L("图片","Image")};
   for(int i=0;i<3;i++){
    var line=(DockPanel)Get<StackPanel>("Formats").Children[i];

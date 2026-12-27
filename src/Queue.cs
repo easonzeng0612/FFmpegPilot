@@ -168,7 +168,7 @@ partial class ConverterApp {
    j.status=new TextBlock{Text=StateLabel(j),Foreground=(Brush)w.Resources["Link"],Margin=new Thickness(0,4,0,0),FontSize=13,TextTrimming=TextTrimming.CharacterEllipsis,ToolTip=j.error};
    text.Children.Add(j.status);
    if(j.state==State.Done)ActionButton(controls,L("打开位置","Show file"),delegate{Process.Start("explorer.exe","/select,"+Q(j.path));});
-   if(j.state==State.Failed)ActionButton(controls,L("详情","Details"),delegate{MessageBox.Show(w,j.error,"Neat Convertor");});
+   if(j.state==State.Failed)ActionButton(controls,L("详情","Details"),delegate{MessageBox.Show(w,j.error,"Omni Neat");});
    if(j.state==State.Canceled||j.state==State.Failed&&j.media.valid&&(j.plan!=null||j.device!=null))
     ActionButton(controls,L("重试","Retry"),delegate{j.state=State.Waiting;j.error=null;RenderJobs();});
    if(j.state!=State.Working)ActionButton(controls,L("移除","Remove"),delegate{jobs.Remove(j);RenderJobs();});

@@ -16,6 +16,8 @@ using System.Text.RegularExpressions;
 using System.Linq;
 using System.Xml.Linq;
 
+[assembly: AssemblyTitle("Omni Neat")]
+[assembly: AssemblyProduct("Omni Neat")]
 [assembly: AssemblyVersion("1.5.1.0")]
 partial class ConverterApp {
  internal Window w;
@@ -34,14 +36,15 @@ partial class ConverterApp {
  [STAThread] static void Main(string[] args){
  var app=new Application();
  var ui=new ConverterApp();
- if(args.Length>0&&args[0]=="--settings")ui.ShowPreferences(true);
- else if(args.Length>0&&args[0]=="--audio")ui.OpenTool(2);
- else if(args.Length>0)ui.w.ContentRendered+=delegate{if(ui.input==null)ui.LoadFiles(args);};
+ ui.OpenStartup(args);
  app.Run(ui.w);
  }
  internal ConverterApp(string settingsPath=null){
  if(settingsPath!=null)prefFile=settingsPath;
  using(var s=Assembly.GetExecutingAssembly().GetManifestResourceStream("Main.xaml"))w=(Window)XamlReader.Load(s);
+ var appDir=Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location);
+ if(File.Exists(Path.Combine(appDir,"fonts","SourceHanSansCN-Normal.otf")))
+  w.FontFamily=new FontFamily(new Uri(appDir+Path.DirectorySeparatorChar),"./fonts/#Source Han Sans CN, Microsoft YaHei UI");
  w.Height=Math.Min(w.Height,SystemParameters.WorkArea.Height);w.Width=Math.Min(w.Width,SystemParameters.WorkArea.Width);
  output=Get<TextBox>("Output");folder=Get<TextBox>("Folder");bar=Get<ProgressBar>("Bar");
  InitPreferences();
@@ -79,9 +82,9 @@ partial class ConverterApp {
  output.TextChanged+=delegate{Ready();};
  w.Closing+=delegate(object s,System.ComponentModel.CancelEventArgs e){
  if(!busy&&!close&&jobs.Any(j=>j.state==State.Waiting)){
-  e.Cancel=MessageBox.Show(w,L("退出后会清空等待中的任务。仍然退出吗？","Pending tasks will be cleared. Exit anyway?"),"Neat Convertor",MessageBoxButton.YesNo)!=MessageBoxResult.Yes;return;
+  e.Cancel=MessageBox.Show(w,L("退出后会清空等待中的任务。仍然退出吗？","Pending tasks will be cleared. Exit anyway?"),"Omni Neat",MessageBoxButton.YesNo)!=MessageBoxResult.Yes;return;
  }
- if(busy){e.Cancel=true;if(MessageBox.Show(w,L("要停止处理、清空等待中的任务并退出吗？","Stop processing, clear pending tasks and exit?"),"Neat Convertor",MessageBoxButton.YesNo)==MessageBoxResult.Yes){close=true;Stop();}}
+ if(busy){e.Cancel=true;if(MessageBox.Show(w,L("要停止处理、清空等待中的任务并退出吗？","Stop processing, clear pending tasks and exit?"),"Omni Neat",MessageBoxButton.YesNo)==MessageBoxResult.Yes){close=true;Stop();}}
  };
  }
  void SetDir(string value,bool chosen){custom=chosen;dir=value;folder.Text=selection.Count>1&&!custom?L("各自的原文件夹","Each source folder"):dir??L("原文件所在文件夹","Source folder");folder.ToolTip=folder.Text;folder.CaretIndex=folder.Text.Length;Ready();}
@@ -179,7 +182,7 @@ partial class ConverterApp {
 
  }
  static string Size(long bytes){return bytes>=1000000?(bytes/1000000.0).ToString("0.##")+" MB":(bytes/1000.0).ToString("0.##")+" KB";}
- void Error(Exception ex){Status(cancel?L("已取消","Canceled"):L("任务失败","Task failed"));if(!cancel)MessageBox.Show(w,ex.Message,"Neat Convertor",MessageBoxButton.OK,MessageBoxImage.Warning);}
+ void Error(Exception ex){Status(cancel?L("已取消","Canceled"):L("任务失败","Task failed"));if(!cancel)MessageBox.Show(w,ex.Message,"Omni Neat",MessageBoxButton.OK,MessageBoxImage.Warning);}
  string Options(string type,bool imageSource){
  string video="-map 0:V:0 -map 0:a:0? -vf pad=ceil(iw/2)*2:ceil(ih/2)*2 -pix_fmt yuv420p ";
  if(imageSource)video+="-fps_mode vfr ";

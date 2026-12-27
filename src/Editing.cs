@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.RegularExpressions;
 
 partial class ConverterApp {
- enum Op {Clip,Join,Animate,Split,Sequence,Sound,Mute,Replace,Sync,Extract,Attach,Shift,Burn,Denoise}
+ enum Op {Clip,Join,Animate,Split,Sequence,Sound,Mute,Sync,Extract,Attach,Shift,Burn,Denoise}
  class Edit {
   public Op op;
   public Media[] files;
@@ -123,9 +123,9 @@ partial class ConverterApp {
     return (e.op==Op.Denoise?src:range)+" -map 0:a:0 "+(af.Count>0?"-af "+Q(string.Join(",",af)):"")+" -ar 48000 -ac 2 "+
      (e.type=="wav"?"-c:a pcm_s16le":e.type=="mp3"?"-c:a libmp3lame -q:a 2":"-c:a aac -b:a 192k");
    case Op.Mute:return src+vid+"-an -vf "+padded+mp4Opts;
-   case Op.Replace:case Op.Sync:
+   case Op.Sync:
     string delay=e.offset>=0?"adelay="+Num(Math.Round(e.offset*1000))+":all=1":"atrim=start="+Num(-e.offset)+",asetpts=PTS-STARTPTS";
-    return src+(e.op==Op.Replace?" -i "+Q(e.extra):"")+vid+(e.op==Op.Replace?"-map 1:a:0":"-map 0:a:0")+
+    return src+vid+"-map 0:a:0"+
      " -af "+Q("asetpts=PTS-STARTPTS,"+delay+",apad")+" -shortest -vf "+padded+mp4Opts;
    case Op.Extract:return src+" -map 0:s:"+e.track+" -c:s srt";
    case Op.Attach:return src+" -i "+Q(sub)+vid+audio+"-map 1:s:0 -c:v copy -c:a copy -c:s srt -disposition:s:0 default";

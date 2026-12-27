@@ -238,7 +238,7 @@ partial class ConverterApp {
     DockPanel.SetDock(caption,Dock.Top);panel.Children.Add(caption);
     panel.Children.Add(new Image{Source=frames[i],Stretch=Stretch.Uniform});grid.Children.Add(panel);
    }
-   var preview=new Window{Owner=w,Title=L("Neat Convertor   ·   画面对比","Neat Convertor   ·   Compare"),Width=Math.Min(1200,SystemParameters.WorkArea.Width),Height=Math.Min(650,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=grid,Background=w.Background,Foreground=w.Foreground,FontFamily=w.FontFamily,FontSize=15};preview.SourceInitialized+=delegate{TitleBar(preview);};preview.ShowDialog();
+   var preview=new Window{Owner=w,Title=L("Omni Neat   ·   画面对比","Omni Neat   ·   Compare"),Width=Math.Min(1200,SystemParameters.WorkArea.Width),Height=Math.Min(650,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=grid,Background=w.Background,Foreground=w.Foreground,FontFamily=w.FontFamily,FontSize=15};preview.SourceInitialized+=delegate{TitleBar(preview);};preview.ShowDialog();
   }catch(Exception ex){if(!cancel)MessageBox.Show(w,L("无法提取对比画面。","Could not extract preview frames. ")+ex.Message);}
   finally{Lock(false);if(!close&&File.Exists(result)){ShowResult();Btn("Reveal").Visibility=Visibility.Visible;}}
  }

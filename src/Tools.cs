@@ -13,7 +13,7 @@ using Microsoft.Win32;
 
 partial class ConverterApp {
  readonly string[] toolNames={"Video","Motion","Audio","Subs"};
- readonly Op[][] groups={new[]{Op.Clip,Op.Join},new[]{Op.Animate,Op.Split,Op.Sequence},new[]{Op.Sound,Op.Denoise,Op.Mute,Op.Replace,Op.Sync},new[]{Op.Extract,Op.Attach,Op.Shift,Op.Burn}};
+ readonly Op[][] groups={new[]{Op.Clip,Op.Join},new[]{Op.Animate,Op.Split,Op.Sequence},new[]{Op.Sound,Op.Denoise,Op.Mute,Op.Sync},new[]{Op.Extract,Op.Attach,Op.Shift,Op.Burn}};
  int tool=-1;
  int[] selectedMode=new int[4];
  Op operation {get{return groups[tool][selectedMode[tool]];}}
@@ -31,8 +31,8 @@ partial class ConverterApp {
  string editResult;
  bool painting,audioExpanded,denoiseFollowsTrim=true;
  string OpTitle(Op op){
-  string[] zh={"截取与变速","合并视频","动图转换","拆分 PNG","图片合成","音频裁剪","视频静音","替换音轨","音画同步","提取字幕","添加字幕","调整时间","烧录字幕","音频降噪"};
-  string[] en={"Trim & speed","Merge video","Convert","Split PNGs","From images","Trim","Mute","Replace","Sync","Extract","Embed","Shift","Burn in","Denoise"};
+  string[] zh={"截取与变速","合并视频","动图转换","拆分 PNG","图片合成","音频裁剪","视频静音","音画同步","提取字幕","添加字幕","调整时间","烧录字幕","音频降噪"};
+  string[] en={"Trim & speed","Merge video","Convert","Split PNGs","From images","Trim","Mute","Sync","Extract","Embed","Shift","Burn in","Denoise"};
   return (english?en:zh)[(int)op];
  }
  void ToolLanguage(){
@@ -63,7 +63,7 @@ partial class ConverterApp {
   HighlightTab();PaintTool();Get<ScrollViewer>("ToolScroll").ScrollToTop();
  }
  bool multiEdit {get{return operation==Op.Join||operation==Op.Sequence;}}
- bool needExtra {get{return operation==Op.Replace||operation==Op.Attach||operation==Op.Burn;}}
+ bool needExtra {get{return operation==Op.Attach||operation==Op.Burn;}}
  string editType {
   get{
    switch(operation){
@@ -83,7 +83,7 @@ partial class ConverterApp {
   if(d.ShowDialog(w)==true)LoadEdit(d.FileNames,append);
  }
  void ChooseExtra(){
-  var d=new OpenFileDialog{Title=OpTitle(operation),Filter=operation==Op.Replace?L("音频文件","Audio files")+"|*.*":"Subtitles|"+subMask};
+  var d=new OpenFileDialog{Title=OpTitle(operation),Filter="Subtitles|"+subMask};
   if(d.ShowDialog(w)==true){draft.extra=d.FileName;PaintTool();}
  }
  void ToolMessage(string msg){Label("ToolStatus").Text=msg;Label("ToolStatus").ToolTip=msg;}
@@ -212,7 +212,7 @@ partial class ConverterApp {
   if(multiEdit)OrderList();
   if(needExtra){
    var b=Small(draft.extra==null?L("选择文件…","Choose file…"):Path.GetFileName(draft.extra),ChooseExtra);
-   b.ToolTip=draft.extra;Field(op==Op.Replace?L("新音轨","New audio"):L("字幕文件","Subtitles"),b);
+   b.ToolTip=draft.extra;Field(L("字幕文件","Subtitles"),b);
   }
   var sec=L("秒","sec");
   if(op==Op.Clip){
@@ -245,7 +245,7 @@ partial class ConverterApp {
    var more=new Expander{Header=L("响度统一与淡入淡出","Normalization and fades"),Content=controls,IsExpanded=audioExpanded,Foreground=Muted,FontSize=13,Margin=new Thickness(0,2,0,5)};
    more.Expanded+=delegate{audioExpanded=true;};more.Collapsed+=delegate{audioExpanded=false;};fields.Children.Add(more);
   }
-  if(op==Op.Attach||op==Op.Burn||op==Op.Shift||op==Op.Replace||op==Op.Sync)
+  if(op==Op.Attach||op==Op.Burn||op==Op.Shift||op==Op.Sync)
    NumberField("offset",L("时间偏移","Offset"),"0",L("秒 · 正数延后，负数提前","sec · + later, − earlier"));
   if(op==Op.Extract&&m!=null){
    var tracks=new StackPanel();
@@ -287,7 +287,6 @@ partial class ConverterApp {
    case Op.Denoise:return L("自动降低整条音轨的背景噪声，保留完整时长。视频仅导出第一条音轨。","Reduce background noise across the full first audio track. Output is audio only.");
    case Op.Sound:return L("第一条音轨 · 48 kHz 双声道。淡入淡出时长设为 0 可关闭。","First audio track · 48 kHz stereo. Set fades to 0 to turn them off.");
    case Op.Mute:return L("只导出画面，移除所有音轨。","Export video without audio.");
-   case Op.Replace:return L("新音轨按视频时长裁切，不足部分补静音。","New audio is trimmed or padded to the video duration.");
    case Op.Sync:return L("移动第一条音轨，视频长度保持不变。","Shift the first audio track while keeping video duration.");
    case Op.Extract:return L("导出 SRT 文本。画面上已有的文字和图片字幕无法提取。","Export SRT text. Image subtitles and burned-in captions cannot be extracted.");
    case Op.Attach:return L("生成 MKV，保留主视频和首条音轨，添加可关闭的文本字幕。","Create MKV with the main video, first audio track and switchable subtitles.");
@@ -357,7 +356,7 @@ partial class ConverterApp {
    Btn("ToolReveal").Visibility=Visibility.Visible;Btn("ToolAdd").Visibility=Visibility.Collapsed;
   }catch(Exception ex){
    ToolMessage(cancel&&ex is OperationCanceledException?L("已取消","Canceled"):ex.Message);
-   if(!cancel&&ex.Message.Length>65)MessageBox.Show(w,ex.Message,"Neat Convertor");
+   if(!cancel&&ex.Message.Length>65)MessageBox.Show(w,ex.Message,"Omni Neat");
   }
  }
 }

@@ -73,11 +73,40 @@ partial class ConverterApp {
   int drag;
   double WidthPx {get{return Math.Max(1,ActualWidth-16);}}
   double X(double t){return 8+(t-data.origin)*WidthPx/data.span;}
-  double TimeAt(double x){return data.origin+Math.Max(0,Math.Min(1,(x-8)/WidthPx))*data.span;}
+  double Fraction(double x){return Math.Max(0,Math.Min(1,(x-8)/WidthPx));}
+  double TimeAt(double x){return data.origin+Fraction(x)*data.span;}
+  public Timeline(){
+   QueryCursor+=delegate(object sender,QueryCursorEventArgs e){
+    if(data==null||!IsEnabled)return;
+    e.Cursor=CursorAt(e.GetPosition(this).X,IsMouseCaptured&&e.LeftButton==MouseButtonState.Pressed);
+    e.Handled=true;
+   };
+  }
+  int HandleAt(double x){
+   double a=Math.Abs(x-X(data.left)),b=Math.Abs(x-X(data.right));
+   return Math.Min(a,b)<=9?(a<=b?1:2):0;
+  }
+  public Cursor CursorAt(double x,bool dragging){
+   if(dragging&&drag!=0)return drag==3?Cursors.Cross:Cursors.SizeWE;
+   return HandleAt(x)==0?Cursors.Arrow:Cursors.SizeWE;
+  }
+  public void RefreshPointer(){
+   if(IsMouseOver||IsMouseCaptured)Mouse.UpdateCursor();
+  }
+  public Action<double,double,double> zoom;
+  public bool WheelZoom(ModifierKeys keys,int delta,double x){
+   if((keys&ModifierKeys.Alt)==0||delta==0)return false;
+   zoom(Math.Pow(2,-delta/240.0),TimeAt(x),Fraction(x));
+   return true;
+  }
+  protected override void OnPreviewMouseWheel(MouseWheelEventArgs e){
+   if(WheelZoom(Keyboard.Modifiers,e.Delta,e.GetPosition(this).X))e.Handled=true;
+   else base.OnPreviewMouseWheel(e);
+  }
   public void Begin(double x){
    anchor=TimeAt(x);
-   double a=Math.Abs(x-X(data.left)),b=Math.Abs(x-X(data.right));
-   drag=Math.Min(a,b)<=9?(a<=b?1:2):3;
+   drag=HandleAt(x);
+   if(drag==0)drag=3;
   }
   public void MoveTo(double x){
    double t=TimeAt(x),min=Math.Min(0.01,data.length);
@@ -90,13 +119,20 @@ partial class ConverterApp {
    changed();
   }
   protected override void OnMouseLeftButtonDown(MouseButtonEventArgs e){
-   if(e.ClickCount==2){data.left=0;data.right=data.length;changed();return;}
-   Begin(e.GetPosition(this).X);CaptureMouse();e.Handled=true;
+   if(e.ClickCount==2){data.left=0;data.right=data.length;changed();RefreshPointer();e.Handled=true;return;}
+   Begin(e.GetPosition(this).X);
+   if(!CaptureMouse())drag=0;
+   RefreshPointer();e.Handled=true;
   }
   protected override void OnMouseMove(MouseEventArgs e){
-   double x=e.GetPosition(this).X;
-   if(IsMouseCaptured)MoveTo(x);
-   else Cursor=Math.Min(Math.Abs(x-X(data.left)),Math.Abs(x-X(data.right)))<=9?Cursors.SizeWE:Cursors.Cross;
+   if(!IsMouseCaptured)return;
+   if(e.LeftButton==MouseButtonState.Released){ReleaseMouseCapture();return;}
+   MoveTo(e.GetPosition(this).X);
+  }
+  protected override void OnLostMouseCapture(MouseEventArgs e){
+   drag=0;
+   base.OnLostMouseCapture(e);
+   Mouse.UpdateCursor();
   }
   protected override void OnMouseLeftButtonUp(MouseButtonEventArgs e){
    if(IsMouseCaptured){ReleaseMouseCapture();e.Handled=true;}
@@ -179,18 +215,23 @@ partial class ConverterApp {
    times.Text=Stamp(wave.left,true)+"  –  "+Stamp(wave.right,true);
    total.Text=L("选中  ","Duration  ")+Stamp(wave.right-wave.left,true);
   };
+  view.zoom=delegate(double scale,double anchor,double fraction){
+   wave.span=Math.Min(wave.length,Math.Max(Math.Max(0.2,wave.length/128),wave.span*scale));
+   if(wave.span>=wave.length*(1-1e-12))wave.span=wave.length;
+   double origin=Math.Max(0,Math.Min(wave.length-wave.span,anchor-wave.span*fraction));
+   scroll.Maximum=wave.length-wave.span;scroll.ViewportSize=wave.span;
+   scroll.LargeChange=wave.span*0.8;scroll.SmallChange=wave.span/10;scroll.Value=wave.origin=origin;
+   scroll.Visibility=wave.span<wave.length?Visibility.Visible:Visibility.Collapsed;
+   view.InvalidateVisual();
+   view.RefreshPointer();
+  };
   Action<double> zoom=delegate(double scale){
    double center=(wave.left+wave.right)/2;
    if(center<wave.origin||center>wave.origin+wave.span)center=wave.origin+wave.span/2;
-   wave.span=Math.Min(wave.length,Math.Max(Math.Max(0.2,wave.length/128),wave.span*scale));
-   wave.origin=Math.Max(0,Math.Min(wave.length-wave.span,center-wave.span/2));
-   scroll.Maximum=wave.length-wave.span;scroll.ViewportSize=wave.span;
-   scroll.LargeChange=wave.span*0.8;scroll.SmallChange=wave.span/10;scroll.Value=wave.origin;
-   scroll.Visibility=wave.span<wave.length?Visibility.Visible:Visibility.Collapsed;
-   view.InvalidateVisual();
+   view.zoom(scale,center,0.5);
   };
-  double originalOrigin=wave.origin;zoom(1);scroll.Value=wave.origin=originalOrigin;
-  scroll.ValueChanged+=delegate{wave.origin=scroll.Value;view.InvalidateVisual();};
+  view.zoom(1,wave.origin,0);
+  scroll.ValueChanged+=delegate{wave.origin=scroll.Value;view.InvalidateVisual();view.RefreshPointer();};
   var row=new DockPanel{Margin=new Thickness(0,7,0,6)};
   var actions=new StackPanel{Orientation=Orientation.Horizontal};
   DockPanel.SetDock(actions,Dock.Right);row.Children.Add(actions);
@@ -199,7 +240,8 @@ partial class ConverterApp {
   actions.Children.Add(play);
   actions.Children.Add(Small(L("全选","All"),delegate{wave.left=0;wave.right=wave.length;zoom(256);view.changed();}));
   actions.Children.Add(Small("−",()=>zoom(2)));actions.Children.Add(Small("+",()=>zoom(0.5)));
-  row.Children.Add(TextLine(L("拖动波形选取片段，拖动两端微调","Drag to select. Drag handles to trim.")));
+  view.ToolTip=L("按住 Alt 滚动滚轮，以鼠标位置为中心缩放","Hold Alt and scroll to zoom at the pointer");
+  row.Children.Add(TextLine(L("拖选片段，拉动两端微调 · Alt + 滚轮缩放","Drag to trim · Alt + wheel to zoom")));
   fields.Children.Add(row);view.changed();
  }
 }
