@@ -1,0 +1,3 @@
+Source Han Sans CN (Light, Normal, Bold, Heavy)
+Copyright © 2014 Adobe Systems Incorporated. All Rights Reserved.
+Licensed under the Apache License, Version 2.0. See LICENSE.txt.
