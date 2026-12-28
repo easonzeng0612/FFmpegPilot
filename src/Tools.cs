@@ -339,7 +339,7 @@ partial class ConverterApp {
   try{
    var e=Capture();
    string args="-autoexit -ss "+Num(e.start)+(e.end>0?" -t "+Num(e.end-e.start):"")+" -x 800 -i "+Q(firstFile.file);
-   Process.Start(new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ffmpeg","bin","ffplay.exe"),args){UseShellExecute=false,CreateNoWindow=true});
+   Process.Start(new ProcessStartInfo(ToolPath("ffplay"),args){UseShellExecute=false,CreateNoWindow=true});
   }catch(Exception ex){ToolMessage(ex.Message);}
  }
  async void StartEdit(bool enqueue){
@@ -356,7 +356,7 @@ partial class ConverterApp {
    Btn("ToolReveal").Visibility=Visibility.Visible;Btn("ToolAdd").Visibility=Visibility.Collapsed;
   }catch(Exception ex){
    ToolMessage(cancel&&ex is OperationCanceledException?L("已取消","Canceled"):ex.Message);
-   if(!cancel&&ex.Message.Length>65)MessageBox.Show(w,ex.Message,"Omni Neat");
+   if(!cancel&&ex.Message.Length>65)MessageBox.Show(w,ex.Message,"FFmpegPilot");
   }
  }
 }

@@ -16,8 +16,8 @@ using System.Text.RegularExpressions;
 using System.Linq;
 using System.Xml.Linq;
 
-[assembly: AssemblyTitle("Omni Neat")]
-[assembly: AssemblyProduct("Omni Neat")]
+[assembly: AssemblyTitle("FFmpegPilot")]
+[assembly: AssemblyProduct("FFmpegPilot")]
 [assembly: AssemblyVersion("1.5.1.0")]
 partial class ConverterApp {
  internal Window w;
@@ -36,6 +36,8 @@ partial class ConverterApp {
  [STAThread] static void Main(string[] args){
  var app=new Application();
  var ui=new ConverterApp();
+ app.MainWindow=ui.w;
+ if(!ui.EnsureRuntime())return;
  ui.OpenStartup(args);
  app.Run(ui.w);
  }
@@ -82,9 +84,9 @@ partial class ConverterApp {
  output.TextChanged+=delegate{Ready();};
  w.Closing+=delegate(object s,System.ComponentModel.CancelEventArgs e){
  if(!busy&&!close&&jobs.Any(j=>j.state==State.Waiting)){
-  e.Cancel=MessageBox.Show(w,L("退出后会清空等待中的任务。仍然退出吗？","Pending tasks will be cleared. Exit anyway?"),"Omni Neat",MessageBoxButton.YesNo)!=MessageBoxResult.Yes;return;
+  e.Cancel=MessageBox.Show(w,L("退出后会清空等待中的任务。仍然退出吗？","Pending tasks will be cleared. Exit anyway?"),"FFmpegPilot",MessageBoxButton.YesNo)!=MessageBoxResult.Yes;return;
  }
- if(busy){e.Cancel=true;if(MessageBox.Show(w,L("要停止处理、清空等待中的任务并退出吗？","Stop processing, clear pending tasks and exit?"),"Omni Neat",MessageBoxButton.YesNo)==MessageBoxResult.Yes){close=true;Stop();}}
+ if(busy){e.Cancel=true;if(MessageBox.Show(w,L("要停止处理、清空等待中的任务并退出吗？","Stop processing, clear pending tasks and exit?"),"FFmpegPilot",MessageBoxButton.YesNo)==MessageBoxResult.Yes){close=true;Stop();}}
  };
  }
  void SetDir(string value,bool chosen){custom=chosen;dir=value;folder.Text=selection.Count>1&&!custom?L("各自的原文件夹","Each source folder"):dir??L("原文件所在文件夹","Source folder");folder.ToolTip=folder.Text;folder.CaretIndex=folder.Text.Length;Ready();}
@@ -94,12 +96,13 @@ partial class ConverterApp {
  Btn("Compare").Visibility=Visibility.Collapsed;
  if(busy)return;
  Btn("Enqueue").Visibility=Visibility.Visible;
- if(compress){UpdateEstimate();if(selection.Count>1)Label("Estimate").Text=L("首个文件   ·   ","First file   ·   ")+Label("Estimate").Text;return;}
+ if(compress){UpdateEstimate();return;}
  if(input==null)return;
  if(ext=="gif")Status(still?L("将导出单帧 GIF","Export a single-frame GIF"):imageSource?L("将导出 GIF 动图","Export an animated GIF"):L("将导出 GIF 动图（15 帧/秒，宽度最多 800 像素）","Animated GIF · 15 fps, up to 800 px wide"));
  else Status(types[2].Contains(ext.ToUpperInvariant()) && !still?L("将导出第一帧画面","Export the first frame"):L("准备转换","Ready to convert"));
  }
  void Lock(bool on){
+ if(on)StopEstimate();
  busy=on;Btn("Enqueue").Visibility=on?Visibility.Collapsed:Visibility.Visible;Btn("SettingsTab").IsEnabled=!on;Get<StackPanel>("Nav").IsEnabled=!on;Get<StackPanel>("Form").IsEnabled=!on;Btn("Go").Content=on?L("取消","Cancel"):compress?L("压缩","Compress"):L("转换","Convert");Btn("Go").IsEnabled=on||input!=null;
  bar.Visibility=on?Visibility.Visible:Visibility.Collapsed;bar.IsIndeterminate=true;bar.Value=0;
  if(on){Btn("Compare").Visibility=Visibility.Collapsed;cancel=false;Btn("Reveal").Visibility=Visibility.Collapsed;}else if(close)w.Close();else if(Btn("Reveal").Visibility==Visibility.Visible)Btn("Enqueue").Visibility=Visibility.Collapsed;
@@ -107,7 +110,7 @@ partial class ConverterApp {
  void Stop(){cancel=true;Status(L("正在取消…","Canceling…"));try{var p=active;if(p!=null)p.Kill();}catch{}}
  static string Q(string v){return "\""+v+"\"";}
  string Run(string exe,string args,bool probe,int pass=0,string work=null){
- var info=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ffmpeg","bin",exe+".exe"),args){
+ var info=new ProcessStartInfo(ToolPath(exe),args){
  UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true,StandardErrorEncoding=Encoding.UTF8,StandardOutputEncoding=Encoding.UTF8};
  if(work!=null)info.WorkingDirectory=work;
  using(var p=new Process{StartInfo=info}){
@@ -182,7 +185,7 @@ partial class ConverterApp {
 
  }
  static string Size(long bytes){return bytes>=1000000?(bytes/1000000.0).ToString("0.##")+" MB":(bytes/1000.0).ToString("0.##")+" KB";}
- void Error(Exception ex){Status(cancel?L("已取消","Canceled"):L("任务失败","Task failed"));if(!cancel)MessageBox.Show(w,ex.Message,"Omni Neat",MessageBoxButton.OK,MessageBoxImage.Warning);}
+ void Error(Exception ex){Status(cancel?L("已取消","Canceled"):L("任务失败","Task failed"));if(!cancel)MessageBox.Show(w,ex.Message,"FFmpegPilot",MessageBoxButton.OK,MessageBoxImage.Warning);}
  string Options(string type,bool imageSource){
  string video="-map 0:V:0 -map 0:a:0? -vf pad=ceil(iw/2)*2:ceil(ih/2)*2 -pix_fmt yuv420p ";
  if(imageSource)video+="-fps_mode vfr ";

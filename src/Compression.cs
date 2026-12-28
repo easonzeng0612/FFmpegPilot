@@ -2,6 +2,8 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Globalization;
+using System.Diagnostics;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -15,6 +17,10 @@ partial class ConverterApp {
  int mode,quality,codec,resolution,rate;
  TextBox amount;
  static readonly int[] rates={64,96,128,160,192,256};
+ static readonly int[] scalePercent={100,75,50,25};
+ TextBlock dimensionHint;
+ CancellationTokenSource estimateCancel;
+ string estimateFallback;
  Brush Muted {get{return (Brush)w.Resources["Subtle"];}}
  internal class Plan {
   public string options,first,description;
@@ -32,6 +38,7 @@ partial class ConverterApp {
   Btn("ToggleRail").ToolTip=compact?L("展开侧栏","Expand sidebar"):L("收起侧栏","Collapse sidebar");
  }
  void SetupCompression(){
+  w.Closed+=delegate{StopEstimate();};
   Btn("ToggleRail").Click+=delegate{
    if(Narrow)narrowExpanded=!narrowExpanded;else railHidden=!railHidden;
    UpdateRail();
@@ -44,6 +51,7 @@ partial class ConverterApp {
   SwitchMode(false,true);
  }
  void SwitchMode(bool enabled,bool reset){
+  StopEstimate();
   compress=enabled;
   Label("PageTitle").Text=enabled?L("文件压缩","Compress"):L("格式转换","Convert");
   HighlightTab();
@@ -91,7 +99,10 @@ partial class ConverterApp {
   }else if(imageSource){
    if(still)SelectRow(L("输出格式","Format"),new[]{"WebP","JPG"},codec,i=>codec=i);
    SelectRow(still?L("图片质量","Quality"):L("调色板","Palette"),still?new[]{L("高质量","High"),L("均衡","Balanced"),L("小体积","Smaller")}:new[]{L("256 色","256 colors"),L("128 色","128 colors"),L("64 色","64 colors")},quality,i=>quality=i);
-   SelectRow(L("尺寸","Size"),new[]{L("原尺寸","Original"),"75%","50%","25%"},resolution,i=>resolution=i);
+   SelectRow(L("尺寸","Dimensions"),new[]{L("原尺寸","Original"),"75%","50%","25%"},resolution,i=>resolution=i);
+   dimensionHint=TextLine("");
+   dimensionHint.Margin=new Thickness(0,3,0,3);
+   Controls.Children.Add(dimensionHint);
   }else if(!hasVideo){
    SelectRow(L("输出格式","Format"),new[]{"MP3","M4A","Opus"},codec,i=>codec=i);
    SelectRow(L("比特率","Bitrate"),rates.Select(v=>v.ToString()).ToArray(),rate,i=>rate=i);
@@ -111,12 +122,14 @@ partial class ConverterApp {
     Row(mode==2?L("保留比例","Keep"):L("目标大小","Target size"),field);
    }
    SelectRow(L("分辨率","Resolution"),new[]{L("原分辨率","Original"),"1080p","720p","480p"},resolution,i=>resolution=i);
+   Controls.Children.Add(TextLine(L("按比例限制画面短边，较小的视频不会放大。","Limits the shorter side while keeping the aspect ratio. Smaller videos stay at their original size.")));
   }
   building=false;
  }
  static string MB(double bytes){return (bytes/1000000).ToString("0.##")+" MB";}
  void UpdateEstimate(){
   if(building)return;
+  StopEstimate();
   Btn("Go").IsEnabled=false;
   if(input==null){
    Label("Estimate").Text=L("选择文件后，将根据内容显示可用的压缩选项。","Choose a file to see the available compression options.");
@@ -125,15 +138,88 @@ partial class ConverterApp {
   ext=imageSource?(still?(codec==0?"webp":"jpg"):"gif"):hasVideo?"mp4":new[]{"mp3","m4a","opus"}[codec];
   Label("Ext").Text="."+ext;
   try{
-   Label("Estimate").Text=MakePlan().description;
+   var plan=MakePlan();
+   var media=selection.First(m=>m.valid);
+   if(imageSource&&dimensionHint!=null){
+    int percent=scalePercent[resolution];
+    int width=Math.Max(1,media.width*percent/100);
+    int height=Math.Max(1,media.height*percent/100);
+    dimensionHint.Text=L("输出 ","Output ")+width+" × "+height+L(" 像素"," px");
+   }
+   string prefix=selection.Count>1?L("首个文件   ·   ","First file   ·   "):"";
+   Label("Estimate").Text=prefix+plan.description;
+   if(imageSource||(hasVideo&&mode==0)||(!hasVideo&&duration<=0))
+    EstimateEncodedSize(media,plan,ext,prefix);
    Status(L("准备压缩","Ready to compress"));Btn("Go").IsEnabled=true;
   }catch(ArgumentException e){Label("Estimate").Text=e.Message;Status(L("请调整压缩设置","Adjust compression settings"));}
+ }
+ void StopEstimate(){
+  if(estimateCancel==null)return;
+  estimateCancel.Cancel();
+  estimateCancel=null;
+  Label("Estimate").Text=estimateFallback;
+ }
+ async void EstimateEncodedSize(Media media,Plan plan,string type,string prefix){
+  var request=new CancellationTokenSource();
+  estimateCancel=request;
+  estimateFallback=prefix+plan.description;
+  var label=Label("Estimate");
+  string source=prefix+Size(media.bytes)+"   →   ";
+  label.Text=source+L("正在估算压缩后大小…","Estimating output size…");
+  bool sample=media.video&&!media.picture&&media.seconds>6;
+  try{
+   await Task.Delay(350,request.Token);
+   long bytes=await Task.Run(()=>TrialSize(media,plan.options,type,sample,request.Token),request.Token);
+   if(estimateCancel!=request)return;
+   string detail=sample?L("视频抽样估算","Video sample"):type=="webp"?"WebP":type.ToUpperInvariant();
+   if(media.single)detail+=type=="webp"?L(" · 支持透明背景"," · Supports transparency"):L(" · 不保留透明背景"," · Removes transparency");
+   string saving=bytes>=media.bytes?L("预计增大 ","Estimated increase ")+((bytes/(double)media.bytes-1)*100).ToString("0.#")+"%":
+    L("约节省 ","Save ~")+((1-bytes/(double)media.bytes)*100).ToString("0.#")+"%";
+   label.Text=source+L("预计压缩后 ","Estimated output ")+Size(bytes)+"   ·   "+saving+"   ·   "+detail;
+  }catch(OperationCanceledException){}
+  catch(Exception){
+   if(estimateCancel==request)label.Text=source+L("暂时无法估算，可直接压缩。","Estimate unavailable. You can still compress.");
+  }finally{
+   if(estimateCancel==request)estimateCancel=null;
+   request.Dispose();
+  }
+ }
+ long TrialSize(Media media,string options,string type,bool sample,CancellationToken token){
+  // A separate process keeps preview cancellation independent from the export queue.
+  double[] positions=sample?new[]{0.25,0.75}:new[]{0.0};
+  const double seconds=2;
+  long total=0;
+  var clock=Stopwatch.StartNew();
+  foreach(double position in positions){
+   token.ThrowIfCancellationRequested();
+   string path=Path.Combine(Path.GetTempPath(),"ffpilot-"+Guid.NewGuid().ToString("N")+"."+type);
+   string seek=sample?" -ss "+Num((media.seconds-seconds)*position)+" -t "+Num(seconds):"";
+   string args="-nostdin -v error -n"+seek+" -i "+Q(media.file)+" "+options+" -fs 134217728 "+Q(path);
+   try{
+    using(var process=Process.Start(new ProcessStartInfo(ToolPath("ffmpeg"),args){UseShellExecute=false,CreateNoWindow=true})){
+     while(!process.WaitForExit(75)){
+      if(!token.IsCancellationRequested&&clock.Elapsed.TotalSeconds<18)continue;
+      try{process.Kill();}catch(InvalidOperationException){}
+      process.WaitForExit();
+      token.ThrowIfCancellationRequested();
+      throw new TimeoutException();
+     }
+     if(process.ExitCode!=0)throw new IOException();
+    }
+    long size=new FileInfo(path).Length;
+    if(size<=0||size>=134217728)throw new IOException();
+    total+=size;
+   }finally{
+    try{File.Delete(path);}catch(IOException){}catch(UnauthorizedAccessException){}
+   }
+  }
+  return sample?(long)(total*media.seconds/(positions.Length*seconds)):total;
  }
  Plan MakePlan(){return MakePlan(imageSource,still,hasVideo,hasAudio,original,duration,mode,quality,codec,resolution,rate);}
  Plan MakePlan(bool imageSource,bool still,bool hasVideo,bool hasAudio,long original,double duration,int mode,int quality,int codec,int resolution,int rate){
   var p=new Plan();
   if(imageSource){
-   int percent=new[]{100,75,50,25}[resolution];
+   int percent=scalePercent[resolution];
    string scale=resolution==0?"":"scale=max(1\\,trunc(iw*"+percent+"/100)):max(1\\,trunc(ih*"+percent+"/100)):flags=lanczos";
    if(still){
     p.options="-map 0:V:0 -frames:v 1 -f image2 -update 1 "+(scale==""?"":"-vf "+scale+" ")+
@@ -208,6 +294,7 @@ partial class ConverterApp {
  }
  double requestedBytes;
  void ShowResult(){
+  StopEstimate();
   long bytes=new FileInfo(result).Length;
   string delta=bytes<original?L("节省 ","Saved ")+((original-bytes)*100.0/original).ToString("0.#")+"%":L("文件未变小，请降低质量或尺寸","No reduction. Try a lower quality or size.");
   Label("Estimate").Text=L("已保存   ·   ","Saved   ·   ")+Size(original)+"   →   "+Size(bytes)+"   ·   "+delta;
@@ -238,7 +325,7 @@ partial class ConverterApp {
     DockPanel.SetDock(caption,Dock.Top);panel.Children.Add(caption);
     panel.Children.Add(new Image{Source=frames[i],Stretch=Stretch.Uniform});grid.Children.Add(panel);
    }
-   var preview=new Window{Owner=w,Title=L("Omni Neat   ·   画面对比","Omni Neat   ·   Compare"),Width=Math.Min(1200,SystemParameters.WorkArea.Width),Height=Math.Min(650,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=grid,Background=w.Background,Foreground=w.Foreground,FontFamily=w.FontFamily,FontSize=15};preview.SourceInitialized+=delegate{TitleBar(preview);};preview.ShowDialog();
+   var preview=new Window{Owner=w,Title=L("FFmpegPilot   ·   画面对比","FFmpegPilot   ·   Compare"),Width=Math.Min(1200,SystemParameters.WorkArea.Width),Height=Math.Min(650,SystemParameters.WorkArea.Height),WindowStartupLocation=WindowStartupLocation.CenterOwner,Content=grid,Background=w.Background,Foreground=w.Foreground,FontFamily=w.FontFamily,FontSize=15};preview.SourceInitialized+=delegate{TitleBar(preview);};preview.ShowDialog();
   }catch(Exception ex){if(!cancel)MessageBox.Show(w,L("无法提取对比画面。","Could not extract preview frames. ")+ex.Message);}
   finally{Lock(false);if(!close&&File.Exists(result)){ShowResult();Btn("Reveal").Visibility=Visibility.Visible;}}
  }

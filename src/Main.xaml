@@ -1,4 +1,4 @@
-<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Omni Neat  ·  v1.5.1" Width="924" Height="760" MinWidth="700" MinHeight="480" Background="{DynamicResource CanvasBg}" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="FFmpegPilot  ·  v1.5.1" Width="924" Height="760" MinWidth="700" MinHeight="480" Background="{DynamicResource CanvasBg}" FontFamily="Microsoft YaHei UI" FontSize="14" Foreground="{DynamicResource Ink}" WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display" AllowDrop="True">
 <Window.Resources>
 <Style TargetType="Button">
 <Setter Property="HorizontalContentAlignment" Value="Center"/><Setter Property="Background" Value="{DynamicResource Soft}"/><Setter Property="Foreground" Value="{DynamicResource Ink}"/><Setter Property="Padding" Value="15,8"/><Setter Property="Cursor" Value="Hand"/>
@@ -33,7 +33,7 @@
 <StackPanel Orientation="Horizontal">
 <Border Background="#5851DB" Width="34" Height="34" CornerRadius="10"><Path Stroke="White" StrokeThickness="2" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M8,13 L26,13 21,8 M26,21 L8,21 13,26"/></Border>
 <StackPanel Name="Brand" VerticalAlignment="Center" Margin="9,0,0,0">
-<TextBlock Text="Omni Neat" FontWeight="SemiBold" FontSize="16"/>
+<TextBlock Text="FFmpegPilot" FontWeight="SemiBold" FontSize="16"/>
 <TextBlock Text="By Eason" FontSize="13" Foreground="{DynamicResource Subtle}"/>
 <TextBlock Text="v1.5.1" FontSize="12" FontWeight="Light" Foreground="{DynamicResource Subtle}"/>
 </StackPanel>
@@ -49,14 +49,14 @@
 <Button Name="CompressTab" AutomationProperties.Name="{DynamicResource UiCompress}" ToolTip="{DynamicResource UiCompress}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><Path Width="19" VerticalAlignment="Center" Stroke="{Binding Foreground, ElementName=CompressTab}" StrokeThickness="1.8" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round" Data="M1,1 L7,7 M1,7 H7 V1 M17,17 L11,11 M11,17 V11 H17"/><TextBlock Name="CompressLabel" Width="88" Margin="12,0,0,0" Text="{DynamicResource UiCompress}"/></StackPanel>
 </Button>
+<Button Name="AudioTab" AutomationProperties.Name="{DynamicResource AudioTitle}" ToolTip="{DynamicResource AudioTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
+<StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="AudioLabel" Margin="12,0,0,0" Text="{DynamicResource AudioTitle}"/></StackPanel>
+</Button>
 <Button Name="VideoTab" AutomationProperties.Name="{DynamicResource VideoTitle}" ToolTip="{DynamicResource VideoTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE8C6;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="VideoLabel" Margin="12,0,0,0" Text="{DynamicResource VideoTitle}"/></StackPanel>
 </Button>
 <Button Name="MotionTab" AutomationProperties.Name="{DynamicResource MotionTitle}" ToolTip="{DynamicResource MotionTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xEB9F;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="MotionLabel" Margin="12,0,0,0" Text="{DynamicResource MotionTitle}"/></StackPanel>
-</Button>
-<Button Name="AudioTab" AutomationProperties.Name="{DynamicResource AudioTitle}" ToolTip="{DynamicResource AudioTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
-<StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE8D6;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="AudioLabel" Margin="12,0,0,0" Text="{DynamicResource AudioTitle}"/></StackPanel>
 </Button>
 <Button Name="SubsTab" AutomationProperties.Name="{DynamicResource SubsTitle}" ToolTip="{DynamicResource SubsTitle}" Height="44" Padding="12,0" Margin="0,5,0,0" HorizontalContentAlignment="Left">
 <StackPanel Orientation="Horizontal"><TextBlock Width="19" Text="&#xE7F0;" FontFamily="Segoe MDL2 Assets" FontSize="18" VerticalAlignment="Center"/><TextBlock Name="SubsLabel" Margin="12,0,0,0" Text="{DynamicResource SubsTitle}"/></StackPanel>
@@ -184,6 +184,7 @@
 <TextBlock Text="{DynamicResource HardwareHint}" FontSize="13" Foreground="{DynamicResource Subtle}" TextWrapping="Wrap" Margin="0,8,0,0"/>
 </StackPanel></Border>
 <TextBlock Name="SaveNotice" Text="{DynamicResource UiChangesaresavedautomaticallyonthisdevice}" Foreground="{DynamicResource Subtle}" FontSize="13" Margin="3,14" TextWrapping="Wrap"/>
+<TextBlock Text="{DynamicResource TrademarkNotice}" FontSize="12" Foreground="{DynamicResource Subtle}" Margin="3,0" TextWrapping="Wrap"/>
 </StackPanel></ScrollViewer>
 <DockPanel Name="Workspace">
 <Border DockPanel.Dock="Bottom" Background="{DynamicResource Card}" BorderThickness="0,1,0,0" BorderBrush="{DynamicResource Line}" Padding="30,17">

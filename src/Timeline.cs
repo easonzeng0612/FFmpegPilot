@@ -20,7 +20,7 @@ partial class ConverterApp {
  // Stream PCM and coalesce neighbouring peaks as needed. Memory stays bounded.
  Wave ReadWave(string file){
   const int rate=12000;
-  var info=new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ffmpeg","bin","ffmpeg.exe"),
+  var info=new ProcessStartInfo(ToolPath("ffmpeg"),
    "-v error -nostdin -i "+Q(file)+" -map 0:a:0 -ac 1 -ar "+rate+" -f s16le pipe:1"){
     UseShellExecute=false,CreateNoWindow=true,RedirectStandardOutput=true,RedirectStandardError=true};
   var wave=new Wave();
@@ -177,7 +177,7 @@ partial class ConverterApp {
   var wave=view.data;
   string args="-nodisp -autoexit -vn -ss "+Num(wave.left)+" -t "+Num(wave.right-wave.left)+" -i "+Q(firstFile.file);
   try{
-   var p=Process.Start(new ProcessStartInfo(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"ffmpeg","bin","ffplay.exe"),args){UseShellExecute=false,CreateNoWindow=true});
+   var p=Process.Start(new ProcessStartInfo(ToolPath("ffplay"),args){UseShellExecute=false,CreateNoWindow=true});
    var watch=Stopwatch.StartNew();
    var timer=new DispatcherTimer{Interval=TimeSpan.FromMilliseconds(40)};
    var title=button.Content;

@@ -61,11 +61,10 @@ partial class ConverterApp {
   var box=Get<ComboBox>("StartupPage");
   box.SelectionChanged-=StartupChanged;
   box.Items.Clear();
-  box.Items.Add(new ComboBoxItem{Tag="Format",Content=w.Resources["UiConvert"]});
-  box.Items.Add(new ComboBoxItem{Tag="Compress",Content=w.Resources["UiCompress"]});
-  foreach(string name in toolNames)
-   box.Items.Add(new ComboBoxItem{Tag=name,Content=w.Resources[name+"Title"]});
-  box.Items.Add(new ComboBoxItem{Tag="Queue",Content=w.Resources["QueueTitle"]});
+  foreach(Button tab in Get<StackPanel>("Nav").Children){
+   string name=tab.Name.Substring(0,tab.Name.Length-3);
+   box.Items.Add(new ComboBoxItem{Tag=name,Content=tab.ToolTip});
+  }
   box.SelectedValue=startup;
   if(box.SelectedIndex<0){startup="Format";box.SelectedIndex=0;}
   box.SelectionChanged+=StartupChanged;
@@ -132,6 +131,9 @@ partial class ConverterApp {
   TitleBar(w);
  }
  void RefreshLanguage(){
+  w.Resources["TrademarkNotice"]=L(
+   "FFmpeg 是 Fabrice Bellard 的商标。FFmpegPilot 是独立第三方项目，与 FFmpeg 项目无隶属关系，未经其背书。",
+   "FFmpeg is a trademark of Fabrice Bellard. FFmpegPilot is an independent project and is not affiliated with or endorsed by the FFmpeg project.");
   w.Resources["PickFile"]=L("选择文件","Choose file");
   w.Resources["DropHint"]=L(" 或拖放文件到这里"," or drop a file here");
   w.Resources["UiConvert"]=L("格式转换","Convert");
