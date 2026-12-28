@@ -1,6 +1,8 @@
-# Omni Neat
+# FFmpegPilot
 
-Omni Neat 是一个使用 C# 和 WPF 编写的 Windows 媒体格式转换工具。选择或拖入文件，点击目标格式，按需修改文件名和保存位置，然后点击「转换」。默认保存到原文件夹，重名时自动编号。
+FFmpegPilot 是独立开发的第三方图形界面。FFmpeg 是 Fabrice Bellard 的商标。FFmpegPilot 与 FFmpeg 项目无隶属关系，未经其背书。[FFmpeg 商标声明](https://ffmpeg.org/legal.html)
+
+FFmpegPilot 是一个使用 C# 和 WPF 编写的 Windows 媒体格式转换工具。选择或拖入文件，点击目标格式，按需修改文件名和保存位置，然后点击「转换」。默认保存到原文件夹，重名时自动编号。
 
 ## v1.5.1 音频裁剪与降噪
 
@@ -58,8 +60,8 @@ Omni Neat 是一个使用 C# 和 WPF 编写的 Windows 媒体格式转换工具�
 ## 在 Windows 上运行
 
 1. 下载或克隆本项目。使用安装了 .NET Framework 4.8 的 64 位 Windows，在项目根目录打开 PowerShell，运行下面的构建命令。
-2. 从 [FFmpeg 下载页](https://ffmpeg.org/download.html) 选择 Windows 构建，解压到项目根目录的 ffmpeg 文件夹，确保存在 ffmpeg/bin/ffmpeg.exe 和 ffmpeg/bin/ffprobe.exe。片段预览还需同目录的 ffplay.exe，烧录字幕需要支持 libass 的构建。如果是共享库版本，请保留配套 DLL。
-3. 双击根目录生成的「Omni Neat.exe」。日常使用无需打开终端。
+2. 双击「FFmpegPilot.exe」。程序优先使用同目录 ffmpeg/bin 下的 ffmpeg.exe、ffprobe.exe 和 ffplay.exe。使用共享库版本时请保留配套 DLL。
+3. 如果缺少组件，可在启动窗口点击「下载并安装」，从 [Gyan 的 GitHub 发布页](https://github.com/GyanD/codexffmpeg/releases/tag/9.1) 获取 FFmpeg 9.1 Essentials（约 114 MiB）。程序校验 SHA-256 后解压到软件目录，需要该目录的写入权限。安装后可离线使用，无需配置 PATH。
 
 ```powershell
 .\src\build.ps1
@@ -69,4 +71,4 @@ Omni Neat 是一个使用 C# 和 WPF 编写的 Windows 媒体格式转换工具�
 
 ## 界面字体
 
-请将 fonts 文件夹与 Omni Neat.exe 放在同一目录，无需安装字体。随附的四个思源黑体 CN 字体文件由 Adobe Systems Incorporated 于 2014 年发布，许可见 [Apache License 2.0](fonts/LICENSE.txt)。
+请将 fonts 文件夹与 FFmpegPilot.exe 放在同一目录，无需安装字体。随附的四个思源黑体 CN 字体文件由 Adobe Systems Incorporated 于 2014 年发布，许可见 [Apache License 2.0](fonts/LICENSE.txt)。
